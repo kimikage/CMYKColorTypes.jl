@@ -1,4 +1,3 @@
-
 """
     AbstractCMYK{T} <: Color{T, 4}
 
@@ -43,7 +42,7 @@ struct CMYK{T <: Fractional} <: AbstractCMYK{T}
     m::T # magenta in [0, 1]
     y::T # yellow in [0, 1]
     k::T # black in [0, 1]
-    CMYK{T}(c::T, m::T, y::T, k::T=zero(T)) where {T} = new{T}(c, m, y, k)
+    CMYK{T}(c::T, m::T, y::T, k::T = zero(T)) where {T} = new{T}(c, m, y, k)
 end
 
 """
@@ -59,8 +58,8 @@ struct ACMYK{T <: Fractional} <: AbstractACMYK{CMYK{T}, T}
     m::T
     y::T
     k::T
-    function ACMYK{T}(c::T, m::T, y::T, k::T=zero(T), alpha::T=oneunit(T)) where T
-        new{T}(alpha, c, m, y, k)
+    function ACMYK{T}(c::T, m::T, y::T, k::T = zero(T), alpha::T = oneunit(T)) where {T}
+        return new{T}(alpha, c, m, y, k)
     end
 end
 
@@ -76,8 +75,8 @@ struct CMYKA{T <: Fractional} <: AbstractCMYKA{CMYK{T}, T}
     y::T
     k::T
     alpha::T
-    function CMYKA{T}(c::T, m::T, y::T, k::T=zero(T), alpha::T=oneunit(T)) where T
-        new{T}(c, m, y, k, alpha)
+    function CMYKA{T}(c::T, m::T, y::T, k::T = zero(T), alpha::T = oneunit(T)) where {T}
+        return new{T}(c, m, y, k, alpha)
     end
 end
 
