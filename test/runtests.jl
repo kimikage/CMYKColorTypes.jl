@@ -1,10 +1,13 @@
 using Test, CMYKColorTypes
+using Aqua
 
 using ColorTypes
 using Colors
 using FixedPointNumbers
 
-@test isempty(detect_ambiguities(CMYKColorTypes, Base, ColorTypes, Colors))
+@testset "Aqua tests" begin
+    Aqua.test_all(CMYKColorTypes)
+end
 
 @testset "types" begin
     # include("types.jl")

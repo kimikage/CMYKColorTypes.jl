@@ -1,9 +1,13 @@
 # Any AbstractCMYK types can be interconverted
-function _convert(::Type{Cout}, ::Type{Ccmp}, ::Type{Ccmp}, c) where {Cout<:AbstractCMYK,Ccmp<:AbstractCMYK}
-    Cout(cyan(c), magenta(c), yellow(c), black(c))
+function _convert(
+        ::Type{Cout}, ::Type{Ccmp}, ::Type{Ccmp}, c
+    ) where {Cout <: AbstractCMYK, Ccmp <: AbstractCMYK}
+    return Cout(cyan(c), magenta(c), yellow(c), black(c))
 end
-function _convert(::Type{A}, ::Type{Ccmp}, ::Type{Ccmp}, c, alpha=alpha(c)) where {A<:TransparentCMYK,Ccmp<:AbstractCMYK}
-    A(cyan(c), magenta(c), yellow(c), black(c), alpha)
+function _convert(
+        ::Type{A}, ::Type{Ccmp}, ::Type{Ccmp}, c, alpha = alpha(c)
+    ) where {A <: TransparentCMYK, Ccmp <: AbstractCMYK}
+    return A(cyan(c), magenta(c), yellow(c), black(c), alpha)
 end
 
 
@@ -23,12 +27,14 @@ defined in [CSS Color Module Level 4 (Working Draft)](https://www.w3.org/TR/css-
     This methods yields very different results from conversions based on
     practical color profiles for printed materials.
 """
-function naively_convert(::Type{Cout},
-    c::Union{AbstractCMYK,TransparentCMYK}) where {Cout<:Colorant}
-    convert(Cout, natively_convert(Cout <: TransparentColor ? ARGB : RGB, c))
+function naively_convert(
+        ::Type{Cout},
+        c::Union{AbstractCMYK, TransparentCMYK}
+    ) where {Cout <: Colorant}
+    return convert(Cout, natively_convert(Cout <: TransparentColor ? ARGB : RGB, c))
 end
 
-function naively_convert(::Type{Cout}, col::ColorantCMYK) where {Cout<:ColorantRGB}
+function naively_convert(::Type{Cout}, col::ColorantCMYK) where {Cout <: ColorantRGB}
     C = ccolor(Cout, typeof(col))
     c, m, y, k = cyan(col), magenta(col), yellow(col), black(col)
     r = _n(min(oneunit(c), muladd(c, _n(k), k)))
@@ -37,7 +43,7 @@ function naively_convert(::Type{Cout}, col::ColorantCMYK) where {Cout<:ColorantR
     return Cout <: TransparentColor ? C(r, g, b, alpha(col)) : C(r, g, b)
 end
 
-function naively_convert(::Type{Cout}, col::ColorantRGB) where {Cout<:ColorantCMYK}
+function naively_convert(::Type{Cout}, col::ColorantRGB) where {Cout <: ColorantCMYK}
     C = ccolor(Cout, typeof(col))
     r, g, b = red(col), green(col), blue(col)
     w = max(r, g, b)
@@ -58,23 +64,29 @@ end
 # Here we overload the internal API of ColorTypes.jl so as not to interfere with
 # the overriding with other conversion implementations in the higher-level
 # packages.
-function _convert(::Type{Cout}, ::Type{C1}, ::Type{C2}, c::AbstractRGB) where {Cout<:AbstractCMYK,C1<:Color,C2<:AbstractRGB}
-    srgb_to_cmyk(Cout, c)
+function _convert(
+        ::Type{Cout}, ::Type{C1}, ::Type{C2}, c::AbstractRGB
+    ) where {Cout <: AbstractCMYK, C1 <: Color, C2 <: AbstractRGB}
+    return srgb_to_cmyk(Cout, c)
 end
 
-function _convert(::Type{Cout}, ::Type{C1}, ::Type{C2}, c::AbstractCMYK) where {Cout<:AbstractRGB,C1<:Color,C2<:AbstractCMYK}
-    cmyk_to_srgb(Cout, c)
+function _convert(
+        ::Type{Cout}, ::Type{C1}, ::Type{C2}, c::AbstractCMYK
+    ) where {Cout <: AbstractRGB, C1 <: Color, C2 <: AbstractCMYK}
+    return cmyk_to_srgb(Cout, c)
 end
 
-function _convert(::Type{Cout}, ::Type{C1}, ::Type{C2}, c::AbstractCMYK) where {Cout<:TransparentRGB,C1<:Color,C2<:AbstractCMYK}
-    Cout(cmyk_to_srgb(C1, c), alpha(c))
+function _convert(
+        ::Type{Cout}, ::Type{C1}, ::Type{C2}, c::AbstractCMYK
+    ) where {Cout <: TransparentRGB, C1 <: Color, C2 <: AbstractCMYK}
+    return Cout(cmyk_to_srgb(C1, c), alpha(c))
 end
 
-function srgb_to_cmyk(::Type{Cout}, srgb::C) where {Cout<:AbstractCMYK,C<:AbstractRGB}
+function srgb_to_cmyk(::Type{Cout}, srgb::C) where {Cout <: AbstractCMYK, C <: AbstractRGB}
     return Cout(0, 0, 0, 0)
 end
 
-function cmyk_to_srgb(::Type{Cout}, cmyk::C) where {Cout<:AbstractRGB,C<:AbstractCMYK}
+function cmyk_to_srgb(::Type{Cout}, cmyk::C) where {Cout <: AbstractRGB, C <: AbstractCMYK}
     #naively_convert(Cout, cmyk)
     return Cout(luv_to_srgb(cmyk_to_luv(cmyk)))
 end
@@ -90,22 +102,22 @@ function cmyk_to_luv(cmyk::AbstractCMYK)
     m = Float32(magenta(cmyk))
     y = Float32(yellow(cmyk))
     k = Float32(black(cmyk))
-    cx = muladd(-0.52565930f0, c, 1.525659300f0) * c
-    mx = muladd(-0.57580410f0, m, 1.548923500f0) * m
-    yx = muladd(-0.51718330f0, y, 1.590272900f0) * y
-    kx = muladd(-0.49250540f0, k, 1.475012700f0) * k
+    cx = muladd(-0.5256593f0, c, 1.5256593f0) * c
+    mx = muladd(-0.5758041f0, m, 1.5489235f0) * m
+    yx = muladd(-0.5171833f0, y, 1.5902729f0) * y
+    kx = muladd(-0.4925054f0, k, 1.4750127f0) * k
     @fastmath x = max(max(cx, mx), max(yx, kx))
-    t = x === cx ? (0.542407900f0, 0.168309480f0, 0.054697484f0, 0.234585150f0) :
-        x === mx ? (0.149083900f0, 0.577366000f0, 0.051057506f0, 0.222492640f0) :
-        x === yx ? (0.211209520f0, 0.247950970f0, 0.233920370f0, 0.306919130f0) :
-        (0.092350110f0, 0.100450610f0, 0.021816660f0, 0.785382600f0)
+    t = x === cx ? (0.5424079f0, 0.16830948f0, 0.054697484f0, 0.23458515f0) :
+        x === mx ? (0.1490839f0, 0.577366f0, 0.051057506f0, 0.22249264f0) :
+        x === yx ? (0.21120952f0, 0.24795097f0, 0.23392037f0, 0.30691913f0) :
+        (0.09235011f0, 0.10045061f0, 0.02181666f0, 0.7853826f0)
     l = 1.0f0 - sum((cx, mx, yx, kx) .* t)
     u = cosd(50.0f0) * (y + m) - c
     v = sind(50.0f0) * (y - m)
     return l, u, v
 end
 
-function luv_to_srgb(luv::NTuple{3,Float32})
+function luv_to_srgb(luv::NTuple{3, Float32})
     l, u, v = luv
 
     rl = @evalpoly(l, 0.0469305f0, -0.54071563f0, 2.336452f0, -1.3941513f0)
@@ -135,17 +147,17 @@ function srgb_to_luv(rgb::AbstractRGB)
     b = Float32(blue(rgb))
     y = 0.299f0 * r + 0.587f0 * g + 0.114f0 * b
 
-    ur = @evalpoly(y, 2.875582f0, -7.755033f0, 1.058406f01, -3.814208f0)
-    ug = @evalpoly(y, -7.117121f-2, 2.362828f0, -1.031161f01, 7.440491f0)
-    ub = @evalpoly(y, -1.892886f0, 1.701220f0, 1.925627f0, -2.607688f0)
-    u0 = @evalpoly(y, 4.629790f-3, -1.337076f-1, 2.492981f0, -2.779856f0)
+    ur = @evalpoly(y, 2.875582f0, -7.755033f0, 1.058406f1, -3.814208f0)
+    ug = @evalpoly(y, -7.117121f-2, 2.362828f0, -1.031161f1, 7.440491f0)
+    ub = @evalpoly(y, -1.892886f0, 1.70122f0, 1.925627f0, -2.607688f0)
+    u0 = @evalpoly(y, 4.62979f-3, -1.337076f-1, 2.492981f0, -2.779856f0)
 
     vr = @evalpoly(y, -2.020922f-1, -1.272873f0, 9.775019f-1, -5.293535f-1)
     vg = @evalpoly(y, 4.024177f0, -2.945432f0, -2.934186f0, 4.866119f0)
-    vb = @evalpoly(y, -2.093502f0, -5.327426f0, 1.690097f01, -1.149884f01)
+    vb = @evalpoly(y, -2.093502f0, -5.327426f0, 1.690097f1, -1.149884f1)
     v0 = @evalpoly(y, -6.095449f-2, -1.273964f0, 5.100798f0, -3.970372f0)
 
     u = ur * r + ug * g + ub * b + u0
     v = vr * r + vg * g + vb * b + v0
-    (y, u, v)
+    return (y, u, v)
 end
